@@ -1,0 +1,38 @@
+#!/usr/bin/env ruby
+require "fileutils"
+
+APP_ROOT = File.expand_path("..", __dir__)
+
+def docker(*args)
+  system("docker compose exec -T web", *args, exception: true)
+end
+
+FileUtils.chdir APP_ROOT do
+  puts "== Building Docker images =="
+  system("docker compose build", exception: true)
+
+  puts "\n== Installing dependencies =="
+  docker("bundle check || bundle install")
+  docker("yarn install")
+
+  puts "\n== Installing git hooks =="
+  hook_src = File.join(APP_ROOT, "scripts", "pre-commit")
+  hook_dst = File.join(APP_ROOT, ".git", "hooks", "pre-commit")
+  if File.exist?(hook_src)
+    FileUtils.ln_sf("../../scripts/pre-commit", hook_dst)
+    FileUtils.chmod(0o755, hook_src, hook_dst)
+    puts "  Pre-commit hook installed (symlink -> scripts/pre-commit)."
+  end
+
+  puts "\n== Starting containers =="
+  system("docker compose up -d", exception: true)
+
+  puts "\n== Preparing database =="
+  docker("-e RAILS_ENV=development bin/rails db:prepare")
+  docker("-e RAILS_ENV=test bin/rails db:prepare")
+
+  puts "\n== Setup complete =="
+  puts "  App:    http://localhost:3000"
+  puts "  Vite:   http://localhost:5173"
+  puts "  DB:     postgres://postgres:postgres@localhost:5432"
+end

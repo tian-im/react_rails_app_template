@@ -1,0 +1,31 @@
+# Gitleaks configuration for secret detection
+# Docs: https://github.com/gitleaks/gitleaks
+
+title = "app_name Gitleaks Config"
+
+[allowlist]
+  description = "Global allowlist"
+  paths = [
+    # Exclude vendored/generated files
+    "vendor/**",
+    "tmp/**",
+    "log/**",
+    "coverage/**",
+    "node_modules/**",
+    "public/assets/**",
+    "db/schema.rb",
+    # Exclude test fixtures with mock credentials
+    "spec/fixtures/**",
+    # Exclude lockfiles (scanned separately by bundler-audit/yarn audit)
+    "Gemfile.lock",
+    "yarn.lock",
+  ]
+
+# Gitleaks comes with built-in rules for common secret patterns.
+# The default ruleset is sufficient for most projects.
+# Add custom rules below if needed.
+
+# Example: allow test environment variables
+# [[allowlist]]
+#   description = "Test env"
+#   regexes = ['''test_.*_token''']

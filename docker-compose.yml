@@ -1,0 +1,56 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: development
+    user: "1000:1000"
+    command: bundle exec foreman start -f Procfile.dev
+    volumes:
+      - .:/app
+      - node_modules_volume:/app/node_modules
+      - bundle_cache_volume:/usr/local/bundle
+      - vite_public_volume:/app/public/vite
+      - vite_tmp_volume:/app/tmp/vite-rails
+    ports:
+      - "3000:3000"
+      - "5173:5173"
+      - "6006:6006"
+    env_file:
+      - .env
+    environment:
+      - RAILS_ENV=development
+      - NODE_ENV=development
+      - VITE_RUBY_SKIP_COMPATIBILITY_CHECK=true
+      - DATABASE_URL=${DATABASE_URL:-postgres://postgres:postgres@db:5432}
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  node_modules_volume:
+  bundle_cache_volume:
+  vite_public_volume:
+  vite_tmp_volume:

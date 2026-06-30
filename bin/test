@@ -1,0 +1,9 @@
+#!/bin/sh
+set -e
+
+echo "Running RSpec..."
+bundle exec rspec $@
+
+echo ""
+echo "Running Vitest..."
+yarn test

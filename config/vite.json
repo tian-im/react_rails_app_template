@@ -1,0 +1,17 @@
+{
+  "all": {
+    "sourceCodeDir": "app/frontend",
+    "watchDelay": 200,
+    "publicOutputDir": "vite",
+    "autoBuild": false,
+    "port": 5173,
+    "host": "0.0.0.0"
+  },
+  "development": {
+    "autoBuild": true,
+    "publicOutputDir": "vite-dev"
+  },
+  "test": {
+    "autoBuild": false
+  }
+}

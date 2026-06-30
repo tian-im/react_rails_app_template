@@ -1,0 +1,19 @@
+#!/bin/sh
+set -e
+
+echo "=== Pre-commit checks ==="
+
+# All checks run inside the Docker container (consistent environment)
+echo "--- Lint (RuboCop, ESLint, TypeScript) ---"
+docker compose exec -T web bin/lint
+
+echo "--- Format check ---"
+docker compose exec -T web yarn format:check
+
+echo "--- Frontend tests ---"
+docker compose exec -T web yarn test
+
+echo "--- Rails tests ---"
+docker compose exec -T -e RAILS_ENV=test web bundle exec rspec
+
+echo "=== All pre-commit checks passed ==="

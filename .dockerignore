@@ -1,0 +1,13 @@
+.git/
+.bundle/
+node_modules/
+tmp/
+log/
+.env
+*.md
+package-lock.json
+.pnp.*
+.yarn/
+public/vite/
+public/vite-dev/
+.cache/

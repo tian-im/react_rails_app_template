@@ -1,0 +1,11 @@
+#!/bin/sh
+set -e
+
+echo "Running RuboCop..."
+bundle exec rubocop
+
+echo "Running ESLint..."
+yarn lint
+
+echo "Running TypeScript compiler checks..."
+yarn tsc --noEmit

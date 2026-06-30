@@ -1,0 +1,23 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "plugin": [
+    "./.superpowers"
+  ],
+  "permission": {
+    "bash": {
+      "bash scripts/update-superpowers.sh": "allow",
+      "bash .superpowers/scripts/*": "allow",
+      "eslint *": "deny",
+      "npm *": "deny",
+      "npx *": "deny",
+      "storybook *": "deny",
+      "vite *": "deny",
+      "yarn *": "deny",
+      "vitest *": "deny"
+    },
+    "external_directory": {
+      "/tmp/superpowers-update": "allow",
+      "/tmp/superpowers-update/**": "allow"
+    }
+  }
+}
